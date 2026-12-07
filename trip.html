@@ -29,27 +29,41 @@
   </nav>
 
   <main class="container my-4">
-    <h3>Trip: Kedah to Terengganu</h3>
+    <h3>Trips to Terengganu</h3>
     <p class="text-muted">Plan for the journey there, the stay, and the journey back.</p>
 
     <!-- Form to add or edit a stop -->
     <form id="tripForm" class="panel mb-4" onsubmit="saveTrip(event)">
       <h6>Add or edit a stop</h6>
       <div class="row g-2">
-        <div class="col-md-2"><input type="date" id="tripDate" class="form-control" required></div>
-        <div class="col-md-2"><input type="time" id="tripTime" class="form-control" required></div>
-        <div class="col-md-3"><input type="text" id="tripActivity" class="form-control" placeholder="Activity" required></div>
-        <div class="col-md-3"><input type="text" id="tripPlace" class="form-control" placeholder="Place" required></div>
+        <div class="col-md-4"><select id="tripRoute" class="form-select"></select></div>
+        <div class="col-md-4"><input type="date" id="tripDate" class="form-control" required></div>
+        <div class="col-md-4"><input type="time" id="tripTime" class="form-control" required></div>
+        <div class="col-md-5"><input type="text" id="tripActivity" class="form-control" placeholder="Activity" required></div>
+        <div class="col-md-5"><input type="text" id="tripPlace" class="form-control" placeholder="Place" required></div>
         <div class="col-md-2"><button type="submit" id="tripButton" class="btn btn-success w-100">Add</button></div>
       </div>
     </form>
 
+    <!-- Trip 1 -->
+    <h5 id="tripTitle0"></h5>
+    <div class="panel table-responsive mb-4">
+      <table class="table table-striped mb-0">
+        <thead>
+          <tr><th>Date</th><th>Time</th><th>Activity</th><th>Place</th><th>Action</th></tr>
+        </thead>
+        <tbody id="tripBody0"></tbody>
+      </table>
+    </div>
+
+    <!-- Trip 2 -->
+    <h5 id="tripTitle1"></h5>
     <div class="panel table-responsive">
       <table class="table table-striped mb-0">
         <thead>
           <tr><th>Date</th><th>Time</th><th>Activity</th><th>Place</th><th>Action</th></tr>
         </thead>
-        <tbody id="tripBody"></tbody>
+        <tbody id="tripBody1"></tbody>
       </table>
     </div>
   </main>
@@ -60,6 +74,7 @@
   <script src="script.js"></script>
   <script>
     checkLogin();
+    fillRouteDropdown();
     loadTripTable();
   </script>
 </body>

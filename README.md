@@ -1,6 +1,6 @@
 # Engagement Planner
 
-A simple website that helps plan an engagement ceremony. It keeps the budget, the trip from Kedah to Terengganu, and the programme (tentative) for the day in one place. It is a small prototype made for a university web design and content management project.
+A simple website that helps plan an engagement ceremony. It keeps the budget, the trips from Kedah and Johor to Terengganu, and the programme (tentative) for the day in one place. It is a small prototype made for a university web design and content management project.
 
 ## Features
 - Login page with error message for wrong username or password
@@ -9,7 +9,7 @@ A simple website that helps plan an engagement ceremony. It keeps the budget, th
 - Dashboard with total budget, number of items, days to go, and two charts
 - Ceremony date can be changed on the dashboard
 - Budget page: add, edit and delete budget items
-- Trip page: add, edit and delete stops for the journey
+- Trip page: two trips to Terengganu (from Kedah and from Johor), with add, edit and delete for each stop
 - Tentative page: add, edit and delete items in the programme
 - Logout button, and pages cannot be opened without logging in
 

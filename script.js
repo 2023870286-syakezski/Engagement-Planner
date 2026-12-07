@@ -6,6 +6,9 @@
 const defaultEventDate = "2027-02-13";
 let eventDate = localStorage.getItem("engEventDate") || defaultEventDate;
 
+// The two trips shown on the Trip page
+const tripRoutes = ["Kedah to Terengganu", "Johor to Terengganu"];
+
 // Suggested budget categories (you can still type any other category)
 const categories = ["Ring", "Hantaran", "Attire", "Food", "Decoration", "Photography", "Travel", "Others"];
 
@@ -22,14 +25,18 @@ const defaultBudget = [
   { item: "Hotel stay",          category: "Travel",      amount: 600 }
 ];
 
-// Trip: from Kedah to Terengganu and back
+// Trip: stops for each route (the engagement ceremony is on the date in the settings)
 const defaultTrip = [
-  { date: "2027-02-12", time: "08:00", activity: "Leave home",             place: "Alor Setar, Kedah" },
-  { date: "2027-02-12", time: "11:00", activity: "Rest stop",              place: "Gerik, Perak" },
-  { date: "2027-02-12", time: "13:30", activity: "Lunch",                  place: "Jeli, Kelantan" },
-  { date: "2027-02-12", time: "18:00", activity: "Arrive and check in",    place: "Kuala Terengganu" },
-  { date: "2027-02-13", time: "09:00", activity: "Engagement ceremony",    place: "Kuala Terengganu" },
-  { date: "2027-02-14", time: "09:00", activity: "Drive back to Kedah",    place: "Kuala Terengganu" }
+  { route: "Kedah to Terengganu", date: "2027-02-12", time: "08:00", activity: "Leave home", place: "Alor Setar, Kedah" },
+  { route: "Kedah to Terengganu", date: "2027-02-12", time: "11:00", activity: "Rest stop", place: "Gerik, Perak" },
+  { route: "Kedah to Terengganu", date: "2027-02-12", time: "13:30", activity: "Lunch", place: "Jeli, Kelantan" },
+  { route: "Kedah to Terengganu", date: "2027-02-12", time: "18:00", activity: "Arrive and check in", place: "Kuala Terengganu" },
+  { route: "Kedah to Terengganu", date: "2027-02-14", time: "09:00", activity: "Drive back to Kedah", place: "Kuala Terengganu" },
+  { route: "Johor to Terengganu", date: "2027-02-12", time: "07:00", activity: "Leave home", place: "Johor Bahru, Johor" },
+  { route: "Johor to Terengganu", date: "2027-02-12", time: "10:30", activity: "Rest stop", place: "Mersing, Johor" },
+  { route: "Johor to Terengganu", date: "2027-02-12", time: "13:00", activity: "Lunch", place: "Kuantan, Pahang" },
+  { route: "Johor to Terengganu", date: "2027-02-12", time: "17:00", activity: "Arrive and check in", place: "Kuala Terengganu" },
+  { route: "Johor to Terengganu", date: "2027-02-14", time: "09:00", activity: "Drive back to Johor", place: "Kuala Terengganu" }
 ];
 
 // Tentative: the programme on the day of the ceremony
@@ -62,6 +69,10 @@ budget = budget.map(function (b) {
   return { item: b.item, category: b.category, amount: (b.amount !== undefined) ? b.amount : b.paid };
 });
 let trip = loadList("engTrip", defaultTrip);
+// Older saved stops have no route: put them in the first trip
+trip = trip.map(function (t) {
+  return { route: t.route || tripRoutes[0], date: t.date, time: t.time, activity: t.activity, place: t.place };
+});
 let programme = loadList("engProgramme", defaultProgramme);
 
 // ---------- 2. LOGIN / REGISTER / LOGOUT ----------
@@ -227,24 +238,43 @@ function resetBudgetForm() {
 // ---------- 5. TRIP PAGE (CRUD) ----------
 let editTrip = -1;
 
-// READ
-function loadTripTable() {
-  const body = document.getElementById("tripBody");
+// Put the trip names into the dropdown of the form and above the tables
+function fillRouteDropdown() {
+  let html = "";
+  for (let i = 0; i < tripRoutes.length; i++) {
+    html += "<option>" + tripRoutes[i] + "</option>";
+  }
+  document.getElementById("tripRoute").innerHTML = html;
+  document.getElementById("tripTitle0").textContent = "Trip 1: " + tripRoutes[0];
+  document.getElementById("tripTitle1").textContent = "Trip 2: " + tripRoutes[1];
+}
+
+// Make the table rows for one trip
+function tripRows(route) {
   let html = "";
   for (let i = 0; i < trip.length; i++) {
     const t = trip[i];
-    html += "<tr><td>" + t.date + "</td><td>" + t.time + "</td><td>" +
-            t.activity + "</td><td>" + t.place + "</td>" +
-            "<td><button class='btn btn-outline-secondary btn-sm me-1' onclick='editTripRow(" + i + ")'>Edit</button>" +
-            "<button class='btn btn-outline-danger btn-sm' onclick='deleteTripRow(" + i + ")'>Delete</button></td></tr>";
+    if (t.route === route) {
+      html += "<tr><td>" + t.date + "</td><td>" + t.time + "</td><td>" +
+              t.activity + "</td><td>" + t.place + "</td>" +
+              "<td><button class='btn btn-outline-secondary btn-sm me-1' onclick='editTripRow(" + i + ")'>Edit</button>" +
+              "<button class='btn btn-outline-danger btn-sm' onclick='deleteTripRow(" + i + ")'>Delete</button></td></tr>";
+    }
   }
-  body.innerHTML = html;
+  return html;
+}
+
+// READ: show both trips
+function loadTripTable() {
+  document.getElementById("tripBody0").innerHTML = tripRows(tripRoutes[0]);
+  document.getElementById("tripBody1").innerHTML = tripRows(tripRoutes[1]);
 }
 
 // CREATE or UPDATE
 function saveTrip(e) {
   e.preventDefault();
   const row = {
+    route: document.getElementById("tripRoute").value,
     date: document.getElementById("tripDate").value,
     time: document.getElementById("tripTime").value,
     activity: document.getElementById("tripActivity").value.trim(),
@@ -255,7 +285,7 @@ function saveTrip(e) {
   } else {
     trip[editTrip] = row;
   }
-  // Keep the trip in order of date and time
+  // Keep the stops in order of date and time
   trip.sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
   saveList("engTrip", trip);
   resetTripForm();
@@ -265,6 +295,7 @@ function saveTrip(e) {
 // UPDATE
 function editTripRow(index) {
   const t = trip[index];
+  document.getElementById("tripRoute").value = t.route;
   document.getElementById("tripDate").value = t.date;
   document.getElementById("tripTime").value = t.time;
   document.getElementById("tripActivity").value = t.activity;
