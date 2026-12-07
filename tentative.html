@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simple website to plan an engagement: budget, trip and programme">
+  <title>Tentative - Engagement Planner</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation bar (same on every page) -->
+  <nav class="navbar navbar-expand-md navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="dashboard.html">Engagement Planner</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link " href="dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link " href="budget.html">Budget</a></li>
+          <li class="nav-item"><a class="nav-link " href="trip.html">Trip</a></li>
+          <li class="nav-item"><a class="nav-link active" href="tentative.html">Tentative</a></li>
+        </ul>
+        <button class="btn btn-outline-light btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-4">
+    <h3>Tentative</h3>
+    <p class="text-muted">Programme on the day of the engagement ceremony.</p>
+
+    <!-- Form to add or edit a programme item -->
+    <form id="programmeForm" class="panel mb-4" onsubmit="saveProgramme(event)">
+      <h6>Add or edit a programme item</h6>
+      <div class="row g-2">
+        <div class="col-md-2"><input type="time" id="progTime" class="form-control" required></div>
+        <div class="col-md-4"><input type="text" id="progName" class="form-control" placeholder="Programme" required></div>
+        <div class="col-md-4"><input type="text" id="progPic" class="form-control" placeholder="Person in charge" required></div>
+        <div class="col-md-2"><button type="submit" id="progButton" class="btn btn-success w-100">Add</button></div>
+      </div>
+    </form>
+
+    <div class="panel table-responsive">
+      <table class="table table-striped mb-0">
+        <thead>
+          <tr><th>Time</th><th>Programme</th><th>Person in charge</th><th>Action</th></tr>
+        </thead>
+        <tbody id="programmeBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>Engagement Planner - university web project</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+  <script>
+    checkLogin();
+    loadProgrammeTable();
+  </script>
+</body>
+</html>
