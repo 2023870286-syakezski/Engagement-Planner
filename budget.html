@@ -36,23 +36,22 @@
     <form id="budgetForm" class="panel mb-4" onsubmit="saveBudget(event)">
       <h6>Add or edit an item</h6>
       <div class="row g-2">
-        <div class="col-md-3"><input type="text" id="budgetItem" class="form-control" placeholder="Item" required></div>
-        <div class="col-md-2"><input type="text" id="budgetCategory" class="form-control" list="categoryList" placeholder="Category" required>
+        <div class="col-md-4"><input type="text" id="budgetItem" class="form-control" placeholder="Item" required></div>
+        <div class="col-md-3"><input type="text" id="budgetCategory" class="form-control" list="categoryList" placeholder="Category" required>
           <datalist id="categoryList"></datalist></div>
-        <div class="col-md-2"><input type="number" id="budgetEstimatedInput" class="form-control" placeholder="Planned (RM)" min="0" required></div>
-        <div class="col-md-2"><input type="number" id="budgetPaidInput" class="form-control" placeholder="Paid (RM)" min="0" required></div>
-        <div class="col-md-3"><button type="submit" id="budgetButton" class="btn btn-success w-100">Add</button></div>
+        <div class="col-md-3"><input type="number" id="budgetAmount" class="form-control" placeholder="Amount (RM)" min="0" required></div>
+        <div class="col-md-2"><button type="submit" id="budgetButton" class="btn btn-success w-100">Add</button></div>
       </div>
     </form>
 
     <div class="panel table-responsive">
       <table class="table table-striped mb-0">
         <thead>
-          <tr><th>Item</th><th>Category</th><th>Planned</th><th>Paid</th><th>Left to pay</th><th>Action</th></tr>
+          <tr><th>Item</th><th>Category</th><th>Amount</th><th>Action</th></tr>
         </thead>
         <tbody id="budgetBody"></tbody>
         <tfoot>
-          <tr><th colspan="2">Total</th><th id="budgetEstimated"></th><th id="budgetPaid"></th><th id="budgetLeft"></th><th></th></tr>
+          <tr><th colspan="2">Total</th><th id="budgetTotal"></th><th></th></tr>
         </tfoot>
       </table>
     </div>

@@ -10,16 +10,16 @@ let eventDate = localStorage.getItem("engEventDate") || defaultEventDate;
 const categories = ["Ring", "Hantaran", "Attire", "Food", "Decoration", "Photography", "Travel", "Others"];
 
 // ---------- 1. SAMPLE DATA (replace with your real numbers) ----------
-// Budget: estimated = planned cost, paid = amount already paid (RM)
+// Budget: amount of each item (RM)
 const defaultBudget = [
-  { item: "Engagement ring",     category: "Ring",        estimated: 1800, paid: 1800 },
-  { item: "Hantaran trays",      category: "Hantaran",    estimated: 1500, paid: 500 },
-  { item: "Engagement outfits",  category: "Attire",      estimated: 900,  paid: 900 },
-  { item: "Catering",            category: "Food",        estimated: 3000, paid: 1000 },
-  { item: "Dais and decoration", category: "Decoration",  estimated: 1200, paid: 0 },
-  { item: "Photographer",        category: "Photography", estimated: 800,  paid: 300 },
-  { item: "Petrol and toll",     category: "Travel",      estimated: 400,  paid: 0 },
-  { item: "Hotel stay",          category: "Travel",      estimated: 600,  paid: 0 }
+  { item: "Engagement ring",     category: "Ring",        amount: 1800 },
+  { item: "Hantaran trays",      category: "Hantaran",    amount: 1500 },
+  { item: "Engagement outfits",  category: "Attire",      amount: 900 },
+  { item: "Catering",            category: "Food",        amount: 3000 },
+  { item: "Dais and decoration", category: "Decoration",  amount: 1200 },
+  { item: "Photographer",        category: "Photography", amount: 800 },
+  { item: "Petrol and toll",     category: "Travel",      amount: 400 },
+  { item: "Hotel stay",          category: "Travel",      amount: 600 }
 ];
 
 // Trip: from Kedah to Terengganu and back
@@ -57,6 +57,10 @@ function saveList(key, list) {
 }
 
 let budget = loadList("engBudget", defaultBudget);
+// Older saved data used "paid" and "estimated": keep the paid number as the amount
+budget = budget.map(function (b) {
+  return { item: b.item, category: b.category, amount: (b.amount !== undefined) ? b.amount : b.paid };
+});
 let trip = loadList("engTrip", defaultTrip);
 let programme = loadList("engProgramme", defaultProgramme);
 
@@ -165,18 +169,14 @@ function loadBudgetTable() {
   for (let i = 0; i < budget.length; i++) {
     const b = budget[i];
     html += "<tr><td>" + b.item + "</td><td>" + b.category + "</td><td>" +
-            rm(b.estimated) + "</td><td>" + rm(b.paid) + "</td><td>" +
-            rm(b.estimated - b.paid) + "</td>" +
+            rm(b.amount) + "</td>" +
             "<td><button class='btn btn-outline-secondary btn-sm me-1' onclick='editBudgetRow(" + i + ")'>Edit</button>" +
             "<button class='btn btn-outline-danger btn-sm' onclick='deleteBudgetRow(" + i + ")'>Delete</button></td></tr>";
   }
   body.innerHTML = html;
 
-  const est = sumOf(budget.map(function (b) { return b.estimated; }));
-  const paid = sumOf(budget.map(function (b) { return b.paid; }));
-  document.getElementById("budgetEstimated").textContent = rm(est);
-  document.getElementById("budgetPaid").textContent = rm(paid);
-  document.getElementById("budgetLeft").textContent = rm(est - paid);
+  const total = sumOf(budget.map(function (b) { return b.amount; }));
+  document.getElementById("budgetTotal").textContent = rm(total);
 }
 
 // CREATE or UPDATE: save the form
@@ -185,8 +185,7 @@ function saveBudget(e) {
   const row = {
     item: document.getElementById("budgetItem").value.trim(),
     category: document.getElementById("budgetCategory").value.trim(),
-    estimated: Number(document.getElementById("budgetEstimatedInput").value),
-    paid: Number(document.getElementById("budgetPaidInput").value)
+    amount: Number(document.getElementById("budgetAmount").value)
   };
   if (editBudget === -1) {
     budget.push(row);
@@ -203,8 +202,7 @@ function editBudgetRow(index) {
   const b = budget[index];
   document.getElementById("budgetItem").value = b.item;
   document.getElementById("budgetCategory").value = b.category;
-  document.getElementById("budgetEstimatedInput").value = b.estimated;
-  document.getElementById("budgetPaidInput").value = b.paid;
+  document.getElementById("budgetAmount").value = b.amount;
   editBudget = index;
   document.getElementById("budgetButton").textContent = "Save changes";
   window.scrollTo(0, 0);
@@ -375,12 +373,10 @@ function saveEventDate() {
 }
 
 function loadDashboard() {
-  const est = sumOf(budget.map(function (b) { return b.estimated; }));
-  const paid = sumOf(budget.map(function (b) { return b.paid; }));
+  const total = sumOf(budget.map(function (b) { return b.amount; }));
 
-  document.getElementById("totalBudget").textContent = rm(est);
-  document.getElementById("totalPaid").textContent = rm(paid);
-  document.getElementById("totalLeft").textContent = rm(est - paid);
+  document.getElementById("totalBudget").textContent = rm(total);
+  document.getElementById("itemCount").textContent = budget.length;
 
   document.getElementById("eventInput").value = eventDate;
   showDays();
@@ -390,13 +386,10 @@ function loadDashboard() {
   for (let i = 0; i < budget.length; i++) {
     if (names.indexOf(budget[i].category) === -1) names.push(budget[i].category);
   }
-  const estimatedList = [];
-  const paidList = [];
-  for (let i = 0; i < names.length; i++) {
-    const rows = budget.filter(function (b) { return b.category === names[i]; });
-    estimatedList.push(sumOf(rows.map(function (b) { return b.estimated; })));
-    paidList.push(sumOf(rows.map(function (b) { return b.paid; })));
-  }
+  const categoryTotals = names.map(function (n) {
+    return sumOf(budget.filter(function (b) { return b.category === n; })
+                       .map(function (b) { return b.amount; }));
+  });
 
   // Colours for the doughnut chart (they repeat if there are many categories)
   const palette = ["#6b2737", "#b8923a", "#3d7a55", "#2e6db0", "#a8541f", "#7d6b91", "#9aa5b5", "#c9a9a6"];
@@ -407,19 +400,16 @@ function loadDashboard() {
     type: "doughnut",
     data: {
       labels: names,
-      datasets: [{ data: estimatedList, backgroundColor: colours }]
+      datasets: [{ data: categoryTotals, backgroundColor: colours }]
     }
   });
 
-  // Chart 2: planned cost vs paid for each category (bar)
-  new Chart(document.getElementById("paidChart"), {
+  // Chart 2: cost of each item (bar)
+  new Chart(document.getElementById("itemChart"), {
     type: "bar",
     data: {
-      labels: names,
-      datasets: [
-        { label: "Planned", data: estimatedList, backgroundColor: "#b8923a" },
-        { label: "Paid",    data: paidList,      backgroundColor: "#6b2737" }
-      ]
+      labels: budget.map(function (b) { return b.item; }),
+      datasets: [{ label: "Amount (RM)", data: budget.map(function (b) { return b.amount; }), backgroundColor: "#6b2737" }]
     },
     options: { scales: { y: { beginAtZero: true } } }
   });

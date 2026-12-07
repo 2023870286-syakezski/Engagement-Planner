@@ -6,7 +6,7 @@ A simple website that helps plan an engagement ceremony. It keeps the budget, th
 - Login page with error message for wrong username or password
 - Register page (account is saved in the browser only)
 - Navigation bar on every page, works on desktop and mobile
-- Dashboard with total budget, paid so far, left to pay, days to go, and two charts
+- Dashboard with total budget, number of items, days to go, and two charts
 - Ceremony date can be changed on the dashboard
 - Budget page: add, edit and delete budget items
 - Trip page: add, edit and delete stops for the journey

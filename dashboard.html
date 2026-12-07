@@ -39,16 +39,13 @@
 
     <!-- Summary boxes -->
     <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3">
+      <div class="col-md-4">
         <div class="summary-box"><div>Total budget</div><h5 id="totalBudget"></h5></div>
       </div>
-      <div class="col-6 col-md-3">
-        <div class="summary-box green"><div>Paid so far</div><h5 id="totalPaid"></h5></div>
+      <div class="col-md-4">
+        <div class="summary-box gold"><div>Budget items</div><h5 id="itemCount"></h5></div>
       </div>
-      <div class="col-6 col-md-3">
-        <div class="summary-box gold"><div>Left to pay</div><h5 id="totalLeft"></h5></div>
-      </div>
-      <div class="col-6 col-md-3">
+      <div class="col-md-4">
         <div class="summary-box grey"><div>Days to go</div><h5 id="daysToGo"></h5></div>
       </div>
     </div>
@@ -63,8 +60,8 @@
       </div>
       <div class="col-lg-7">
         <div class="panel">
-          <h6>Planned cost vs paid</h6>
-          <canvas id="paidChart"></canvas>
+          <h6>Cost of each item</h6>
+          <canvas id="itemChart"></canvas>
         </div>
       </div>
     </div>
